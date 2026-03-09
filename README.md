@@ -4,6 +4,8 @@ Portable bootstrap kit for deploying a curated global OpenCode configuration on 
 
 [Русская версия README](./README.ru.md)
 
+This repository now installs not only a stronger global OpenCode baseline, but also a project bootstrap workflow that can generate project-specific OpenCode intelligence from the current repository and a short interview.
+
 ## What this repository does
 
 This repository installs a ready-to-use global OpenCode setup based on the workflow we designed:
@@ -49,6 +51,7 @@ Global OpenCode bundle:
 
 - `~/.config/opencode/AGENTS.md`
 - `~/.config/opencode/opencode.json`
+- `~/.config/opencode/commands/*.md`
 - `~/.config/opencode/prompts/*.md`
 - `~/.config/opencode/agents/*.md`
 - `~/.config/opencode/skills/*/SKILL.md`
@@ -71,6 +74,22 @@ The installed configuration includes:
   - `frontend-visual`
   - `implementer`
   - `final-reviewer`
+  - `project-bootstrapper`
+  - `grounded-researcher`
+  - `loop-orchestrator`
+  - `project-evolver`
+
+Global workflow commands:
+
+- `/ocb-project-init`
+- `/ocb-explore`
+- `/ocb-grounded`
+- `/ocb-plan`
+- `/ocb-implement`
+- `/ocb-verify`
+- `/ocb-fix`
+- `/ocb-evolve`
+- `/ocb-loop`
 
 ## What the bootstrap script does not do
 
@@ -102,6 +121,89 @@ Typical future GitHub usage:
 git clone <your-repo-url> opencode-bootstrap
 cd opencode-bootstrap
 ./bootstrap.sh
+```
+
+## How the target project is chosen
+
+Project-specific rules are **not** applied globally and are **never** written silently into an arbitrary repository.
+
+The target project is chosen by the current OpenCode session root:
+
+- if you start OpenCode inside a repository, that repository becomes the candidate target;
+- if you run `opencode /path/to/project`, that directory becomes the candidate target.
+
+Recommended flow:
+
+```bash
+cd /path/to/project
+opencode
+```
+
+Then inside OpenCode run:
+
+```text
+/ocb-project-init
+```
+
+What happens next:
+
+1. OpenCode detects the current repository root
+2. `/ocb-project-init` shows the detected path
+3. it asks for explicit confirmation before writing anything
+4. only after confirmation does it create project-specific files
+
+If the detected path is wrong, abort and restart OpenCode from the correct project root.
+
+### Where project-specific rules are written
+
+Project-specific intelligence is written inside the repository under:
+
+```text
+.opencode/project/
+```
+
+Main artifacts:
+
+- `.opencode/project/PROJECT_PROFILE.json`
+- `.opencode/project/PROJECT_RULES.generated.md`
+- `.opencode/project/LEARNED_RULES.generated.md`
+- `.opencode/project/PLAN.md`
+- `.opencode/project/RESEARCH.md`
+- `.opencode/project/VERIFY.md`
+- `.opencode/project/patches/`
+- `.opencode/project/evolutions/`
+- `.opencode/project/loops/`
+
+The bootstrap also updates the local project `opencode.json` so these generated rule files are loaded through `instructions`.
+
+It does **not** require overwriting the project's own `AGENTS.md`.
+
+## Project bootstrap workflow
+
+Once the global bootstrap is installed, the normal first step inside a new project is:
+
+```text
+/ocb-project-init
+```
+
+This command:
+
+- inspects the current repository;
+- asks targeted follow-up questions about languages, versions, frameworks, CI, testing, quality tools, debugging preferences, and workflow expectations;
+- accepts free-form answers instead of forcing a fixed preset catalog;
+- generates project-specific OpenCode rules for that repository only.
+
+After that, the recommended daily workflow is:
+
+```text
+/ocb-explore
+/ocb-grounded
+/ocb-plan
+/ocb-implement
+/ocb-verify
+/ocb-fix
+/ocb-evolve
+/ocb-loop
 ```
 
 ## Bootstrap flow
@@ -166,6 +268,7 @@ Verification checks:
 - bundle files exist in target directory
 - `opencode` is installed and callable
 - `fast`, `build`, `plan`, and `deep` are present
+- project intelligence agents and commands are installed in the bundle
 - `playwright` and `context7` are configured
 - `fast` uses `openai/gpt-5.3-codex`
 - `implementer` uses Claude Sonnet
@@ -194,11 +297,13 @@ opencode run --agent fast "Reply only with OK"
 ├── bootstrap.sh
 ├── README.md
 ├── README.ru.md
+├── PROJECT_INTELLIGENCE_PLAN.md
 ├── bundle/
 │   ├── AGENTS.md
 │   ├── MANIFEST.txt
 │   ├── VERSION
 │   ├── checksums.txt
+│   ├── commands/
 │   ├── opencode.json
 │   ├── prompts/
 │   ├── agents/
@@ -245,6 +350,7 @@ The installed configuration assumes:
 - no `git worktree` dependency
 - logs, diagnostics, tests, and browser evidence are primary debugging inputs
 - research and planning come before implementation on medium and large tasks
+- global config remains generic; project-specific rules are generated per repository
 
 ## Security model
 

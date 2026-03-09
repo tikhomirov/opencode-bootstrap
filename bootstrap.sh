@@ -457,6 +457,10 @@ verify_install() {
   printf '%s\n' "$AGENTS_OUTPUT" | grep -q '^build ' || die "Agent list does not include build"
   printf '%s\n' "$AGENTS_OUTPUT" | grep -q '^plan ' || die "Agent list does not include plan"
   printf '%s\n' "$AGENTS_OUTPUT" | grep -q '^deep ' || die "Agent list does not include deep"
+  printf '%s\n' "$AGENTS_OUTPUT" | grep -q '^project-bootstrapper ' || die "Agent list does not include project-bootstrapper"
+  printf '%s\n' "$AGENTS_OUTPUT" | grep -q '^grounded-researcher ' || die "Agent list does not include grounded-researcher"
+  printf '%s\n' "$AGENTS_OUTPUT" | grep -q '^loop-orchestrator ' || die "Agent list does not include loop-orchestrator"
+  printf '%s\n' "$AGENTS_OUTPUT" | grep -q '^project-evolver ' || die "Agent list does not include project-evolver"
 
   MCP_OUTPUT=$(cd "$VERIFY_DIR" && OPENCODE_CONFIG="$VERIFY_DIR/opencode.json" OPENCODE_CONFIG_DIR="$VERIFY_DIR" $OPENCODE_BIN mcp list 2>/dev/null || true)
   printf '%s\n' "$MCP_OUTPUT" | grep -q 'playwright' || die "MCP list does not include playwright"

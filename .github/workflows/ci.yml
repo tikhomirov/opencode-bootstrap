@@ -40,6 +40,22 @@ jobs:
           ./bootstrap.sh --target-dir "$RUNNER_TEMP/opencode-bootstrap-test" ${{ matrix.args }}
           ./scripts/verify.sh --target-dir "$RUNNER_TEMP/opencode-bootstrap-test"
 
+      - name: Custom tools smoke test
+        run: |
+          TARGET="$RUNNER_TEMP/opencode-bootstrap-test"
+          PORT=4110
+          cd "$TARGET"
+          OPENCODE_CONFIG="$TARGET/opencode.json" OPENCODE_CONFIG_DIR="$TARGET" opencode serve --port "$PORT" >/tmp/opencode-bootstrap-serve.log 2>&1 &
+          SERVER_PID=$!
+          sleep 5
+          curl --noproxy '*' -fsS "http://127.0.0.1:${PORT}/experimental/tool/ids" | tee /tmp/opencode-bootstrap-tool-ids.json
+          kill "$SERVER_PID"
+          wait "$SERVER_PID" 2>/dev/null || true
+          grep -q 'project_intelligence_status' /tmp/opencode-bootstrap-tool-ids.json
+          grep -q 'project_intelligence_apply' /tmp/opencode-bootstrap-tool-ids.json
+          grep -q 'loop_state_start' /tmp/opencode-bootstrap-tool-ids.json
+          grep -q 'loop_state_status' /tmp/opencode-bootstrap-tool-ids.json
+
       - name: Dry run smoke test
         run: |
           ./bootstrap.sh --dry-run --target-dir "$RUNNER_TEMP/opencode-bootstrap-dry-run"

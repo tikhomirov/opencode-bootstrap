@@ -23,13 +23,16 @@ Run at least:
 ```bash
 sh -n bootstrap.sh
 sh -n scripts/verify.sh
+sh -n scripts/generate-checksums.sh
+./scripts/generate-checksums.sh --check
 ./bootstrap.sh --dry-run --target-dir /tmp/opencode-bootstrap-dry-run
 ./bootstrap.sh --target-dir /tmp/opencode-bootstrap-test --force --skip-backup
 ./scripts/verify.sh --target-dir /tmp/opencode-bootstrap-test
-./scripts/generate-checksums.sh
 ```
 
 Then clean up temporary directories.
+
+If you touch custom tools, also smoke-test tool loading through `opencode serve` and check that the expected tool IDs are present.
 
 ## Bundle changes
 

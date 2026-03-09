@@ -4,6 +4,8 @@
 
 [English README](./README.md)
 
+Теперь репозиторий ставит не только усиленный глобальный baseline OpenCode, но и project bootstrap workflow, который умеет генерировать проектную OpenCode-специфику из текущего репозитория и короткого диалога.
+
 ## Что делает этот репозиторий
 
 Репозиторий ставит готовую глобальную конфигурацию OpenCode, собранную вокруг следующих принципов:
@@ -49,6 +51,7 @@
 
 - `~/.config/opencode/AGENTS.md`
 - `~/.config/opencode/opencode.json`
+- `~/.config/opencode/commands/*.md`
 - `~/.config/opencode/prompts/*.md`
 - `~/.config/opencode/agents/*.md`
 - `~/.config/opencode/skills/*/SKILL.md`
@@ -71,6 +74,22 @@
   - `frontend-visual`
   - `implementer`
   - `final-reviewer`
+  - `project-bootstrapper`
+  - `grounded-researcher`
+  - `loop-orchestrator`
+  - `project-evolver`
+
+Глобальные workflow-команды:
+
+- `/ocb-project-init`
+- `/ocb-explore`
+- `/ocb-grounded`
+- `/ocb-plan`
+- `/ocb-implement`
+- `/ocb-verify`
+- `/ocb-fix`
+- `/ocb-evolve`
+- `/ocb-loop`
 
 ## Что bootstrap намеренно не делает
 
@@ -102,6 +121,89 @@ chmod +x bootstrap.sh scripts/verify.sh scripts/generate-checksums.sh
 git clone <your-repo-url> opencode-bootstrap
 cd opencode-bootstrap
 ./bootstrap.sh
+```
+
+## Как выбирается проект, к которому применяются правила
+
+Проектные правила **не применяются глобально** и **никогда не записываются молча в произвольный репозиторий**.
+
+Target project определяется текущим корнем OpenCode-сессии:
+
+- если ты запускаешь OpenCode внутри репозитория, candidate target = этот репозиторий;
+- если ты запускаешь `opencode /path/to/project`, candidate target = указанный путь.
+
+Рекомендуемый сценарий:
+
+```bash
+cd /path/to/project
+opencode
+```
+
+После этого внутри OpenCode запускается:
+
+```text
+/ocb-project-init
+```
+
+Дальше происходит строго такой flow:
+
+1. OpenCode определяет текущий корень репозитория
+2. `/ocb-project-init` показывает обнаруженный путь
+3. перед любой записью просит явное подтверждение
+4. только после подтверждения пишет project-specific artifacts
+
+Если путь определен неверно, нужно прервать сценарий и заново запустить OpenCode из правильного корня проекта.
+
+### Куда пишется проектная специфика
+
+Project-specific intelligence пишется внутрь самого репозитория в:
+
+```text
+.opencode/project/
+```
+
+Основные артефакты:
+
+- `.opencode/project/PROJECT_PROFILE.json`
+- `.opencode/project/PROJECT_RULES.generated.md`
+- `.opencode/project/LEARNED_RULES.generated.md`
+- `.opencode/project/PLAN.md`
+- `.opencode/project/RESEARCH.md`
+- `.opencode/project/VERIFY.md`
+- `.opencode/project/patches/`
+- `.opencode/project/evolutions/`
+- `.opencode/project/loops/`
+
+Bootstrap также обновляет локальный `opencode.json` проекта, чтобы generated rules подключались через `instructions`.
+
+При этом он **не требует** перезаписывать проектный `AGENTS.md`.
+
+## Project bootstrap workflow
+
+После установки глобального bootstrap первый правильный шаг в новом проекте такой:
+
+```text
+/ocb-project-init
+```
+
+Эта команда:
+
+- анализирует текущий репозиторий;
+- задает точечные уточняющие вопросы про языки, версии, фреймворки, CI, тесты, quality tools, debugging preferences и workflow expectations;
+- принимает свободные ответы, а не заставляет выбирать из жесткого каталога пресетов;
+- генерирует проектные OpenCode-правила только для этого репозитория.
+
+После этого рекомендуемый daily workflow такой:
+
+```text
+/ocb-explore
+/ocb-grounded
+/ocb-plan
+/ocb-implement
+/ocb-verify
+/ocb-fix
+/ocb-evolve
+/ocb-loop
 ```
 
 ## Этапы bootstrap
@@ -152,6 +254,7 @@ cd opencode-bootstrap
 - наличие всех bundle-файлов из manifest
 - доступность `opencode`
 - наличие `fast`, `build`, `plan`, `deep`
+- наличие project intelligence agents и commands в bundle
 - наличие `playwright` и `context7`
 - использование `openai/gpt-5.3-codex` для `fast`
 - использование Claude Sonnet для `implementer`
@@ -180,11 +283,13 @@ opencode run --agent fast "Reply only with OK"
 ├── bootstrap.sh
 ├── README.md
 ├── README.ru.md
+├── PROJECT_INTELLIGENCE_PLAN.md
 ├── bundle/
 │   ├── AGENTS.md
 │   ├── MANIFEST.txt
 │   ├── VERSION
 │   ├── checksums.txt
+│   ├── commands/
 │   ├── opencode.json
 │   ├── prompts/
 │   ├── agents/
@@ -227,6 +332,7 @@ opencode run --agent fast "Reply only with OK"
 - отсутствие зависимости от `git worktree`
 - использование логов, diagnostics, тестов и browser evidence как основных источников истины при отладке
 - research и plan перед implementation на средних и больших задачах
+- глобальный слой остается универсальным, а проектная специфика генерируется отдельно для каждого репозитория
 
 ## Как обновлять bundle
 

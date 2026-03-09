@@ -36,6 +36,11 @@
 - If the task is important or risky, explicitly call the relevant subagent instead of hoping for automatic delegation.
 - If there is no isolation strategy like worktrees, do not run multiple concurrent write-heavy agent sessions in the same project.
 
+## Project Intelligence Policy
+- Keep the global layer universal; do not smuggle framework-specific project rules into global instructions.
+- When project-specific overlay files exist under `.opencode/project/`, treat them as the project source of truth.
+- Apply project-specific rules only to the current repository and confirm the target path before writing project overlay files.
+
 ## Change Policy
 - Reuse existing abstractions and conventions.
 - Prefer the smallest change that solves the problem.
