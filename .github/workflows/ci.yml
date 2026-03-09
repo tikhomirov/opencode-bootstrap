@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+jobs:
+  syntax-and-bootstrap:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            args: "--force --skip-backup"
+          - os: macos-latest
+            args: "--force --skip-backup --skip-deps"
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Shell syntax check
+        run: |
+          sh -n bootstrap.sh
+          sh -n scripts/verify.sh
+          sh -n scripts/generate-checksums.sh
+
+      - name: Verify bundle checksums are current
+        run: |
+          ./scripts/generate-checksums.sh --check
+
+      - name: Bootstrap smoke test
+        run: |
+          chmod +x bootstrap.sh scripts/verify.sh scripts/generate-checksums.sh
+          ./bootstrap.sh --target-dir "$RUNNER_TEMP/opencode-bootstrap-test" ${{ matrix.args }}
+          ./scripts/verify.sh --target-dir "$RUNNER_TEMP/opencode-bootstrap-test"
+
+      - name: Dry run smoke test
+        run: |
+          ./bootstrap.sh --dry-run --target-dir "$RUNNER_TEMP/opencode-bootstrap-dry-run"
