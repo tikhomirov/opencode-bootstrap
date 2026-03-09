@@ -1,35 +1,24 @@
-# OpenCode Bootstrap
+<h1 align="center">🧠 OpenCode Bootstrap</h1>
 
-Русскоязычный bootstrap-набор для развертывания глобальной конфигурации OpenCode на Linux, macOS и WSL.
+<p align="center">Готовый bootstrap для усиления глобального OpenCode и генерации project-specific intelligence.</p>
 
-[English README](./README.md)
+<p align="center">
+  <a href="./README.md"><img src="https://img.shields.io/badge/README-English-1f6feb" alt="English README"></a>
+  <img src="https://img.shields.io/badge/platform-Linux%20%7C%20macOS%20%7C%20WSL-0ea5e9" alt="Platforms">
+  <img src="https://img.shields.io/badge/windows-native%20unsupported-lightgrey" alt="Windows unsupported">
+  <img src="https://img.shields.io/badge/license-MIT-green" alt="MIT License">
+  <img src="https://img.shields.io/github/actions/workflow/status/tikhomirov/opencode-bootstrap/ci.yml?branch=main&label=ci" alt="CI">
+</p>
 
-Теперь репозиторий ставит не только усиленный глобальный baseline OpenCode, но и project bootstrap workflow, который умеет генерировать проектную OpenCode-специфику из текущего репозитория и короткого диалога.
+## Что дает этот репозиторий
 
-## Что делает этот репозиторий
-
-Репозиторий ставит готовую глобальную конфигурацию OpenCode, собранную вокруг следующих принципов:
-
-- `build` для обычной ежедневной разработки
-- `plan` для безопасного planning-first режима
-- `fast` для быстрых багфиксов
-- `deep` для больших фич и рискованных изменений
-- GPT-first routing для research, design, plan, verify и review
-- ограниченное и экономное использование Anthropic:
-  - `implementer` только для крупных блоков кода
-  - `final-reviewer` только для дорогого финального review
-- минимальный набор MCP:
-  - `playwright`
-  - `context7`
-- глобальные custom tools:
-  - `tail_log`
-  - `clipboard_image`
-
-Установщик разворачивает versioned bundle в `~/.config/opencode` и сохраняет существующую конфигурацию в backup.
+- усиленный глобальный baseline OpenCode для daily work, planning, verification, debugging и review;
+- project bootstrap через `/ocb-project-init`, который превращает repo evidence + короткий диалог в проектные правила;
+- явные project artifacts в `.opencode/project/`, а не “магию в истории чата”;
+- bounded workflow-команды: explore, grounded analysis, plan, implement, verify, fix, evolve и loop;
+- GPT-first orchestration с точечным использованием Anthropic только там, где это действительно оправдано.
 
 ## Поддерживаемые платформы
-
-Поддерживаются:
 
 - Linux
 - macOS
@@ -39,47 +28,31 @@
 
 - native Windows
 
-Примечания:
+Clipboard helpers:
 
-- На Linux bootstrap ставит `xclip` или `wl-clipboard` в зависимости от типа графической сессии.
-- На macOS bootstrap пытается поставить `pngpaste`, если доступен Homebrew.
-- На WSL сценарий поддерживается, но поведение clipboard image остается best-effort и зависит от окружения хоста.
+- Linux X11: `xclip`
+- Linux Wayland: `wl-clipboard`
+- macOS: `pngpaste`, если доступен Homebrew
 
 ## Что устанавливается
 
-Глобальный bundle OpenCode:
+Глобальный OpenCode bundle в `~/.config/opencode/`:
 
-- `~/.config/opencode/AGENTS.md`
-- `~/.config/opencode/opencode.json`
-- `~/.config/opencode/commands/*.md`
-- `~/.config/opencode/prompts/*.md`
-- `~/.config/opencode/agents/*.md`
-- `~/.config/opencode/skills/*/SKILL.md`
-- `~/.config/opencode/tools/*.ts`
+- `AGENTS.md`
+- `opencode.json`
+- `commands/*.md`
+- `prompts/*.md`
+- `agents/*.md`
+- `skills/*/SKILL.md`
+- `tools/*.ts`
 
-В bundle входят:
+Основные агенты:
 
-- primary agents:
-  - `fast`
-  - `build`
-  - `plan`
-  - `deep`
-- subagents:
-  - `researcher`
-  - `designer`
-  - `planner`
-  - `verifier`
-  - `reviewer`
-  - `docs-research`
-  - `frontend-visual`
-  - `implementer`
-  - `final-reviewer`
-  - `project-bootstrapper`
-  - `grounded-researcher`
-  - `loop-orchestrator`
-  - `project-evolver`
+- primary: `fast`, `build`, `plan`, `deep`
+- workflow: `project-bootstrapper`, `grounded-researcher`, `loop-orchestrator`, `project-evolver`
+- support: `researcher`, `designer`, `planner`, `verifier`, `reviewer`, `docs-research`, `frontend-visual`, `implementer`, `final-reviewer`
 
-Глобальные workflow-команды:
+Глобальные команды:
 
 - `/ocb-project-init`
 - `/ocb-explore`
@@ -91,46 +64,60 @@
 - `/ocb-evolve`
 - `/ocb-loop`
 
-## Что bootstrap намеренно не делает
+## Быстрый старт
 
-Скрипт намеренно **не копирует** секреты и auth-данные.
+```bash
+git clone git@github.com:tikhomirov/opencode-bootstrap.git
+cd opencode-bootstrap
+chmod +x bootstrap.sh scripts/verify.sh scripts/generate-checksums.sh
+./bootstrap.sh
+```
 
-Не переносятся:
+Flow bootstrap:
+
+1. preflight
+2. install dependencies
+3. install OpenCode if missing
+4. deploy bundle to staging
+5. verify staging
+6. backup and promote
+
+Полезные флаги:
+
+```text
+--dry-run
+--verify-only
+--skip-deps
+--skip-opencode
+--skip-backup
+--target-dir PATH
+--bundle-dir PATH
+--opencode-version VERSION
+```
+
+## Секреты и auth
+
+Bootstrap **не копирует**:
 
 - `~/.local/share/opencode/auth.json`
 - provider API keys
 - MCP OAuth tokens
 - секреты из shell profile
-- история сессий и кеши
+- историю сессий и cache files
 
-Аутентификация после установки выполняется вручную.
-
-## Быстрый старт
-
-Из локального клона:
+Ручные шаги после установки:
 
 ```bash
-cd /path/to/opencode-bootstrap
-chmod +x bootstrap.sh scripts/verify.sh scripts/generate-checksums.sh
-./bootstrap.sh
+opencode auth login
+opencode auth list
+opencode mcp list
 ```
 
-Типовой сценарий после публикации на GitHub:
+## Как применяются проектные правила
 
-```bash
-git clone <your-repo-url> opencode-bootstrap
-cd opencode-bootstrap
-./bootstrap.sh
-```
+Project-specific rules не применяются глобально и не записываются молча в случайный репозиторий.
 
-## Как выбирается проект, к которому применяются правила
-
-Проектные правила **не применяются глобально** и **никогда не записываются молча в произвольный репозиторий**.
-
-Target project определяется текущим корнем OpenCode-сессии:
-
-- если ты запускаешь OpenCode внутри репозитория, candidate target = этот репозиторий;
-- если ты запускаешь `opencode /path/to/project`, candidate target = указанный путь.
+Target project = текущий root OpenCode-сессии.
 
 Рекомендуемый сценарий:
 
@@ -139,24 +126,24 @@ cd /path/to/project
 opencode
 ```
 
-После этого внутри OpenCode запускается:
+Дальше внутри OpenCode:
 
 ```text
 /ocb-project-init
 ```
 
-Дальше происходит строго такой flow:
+Flow:
 
 1. OpenCode определяет текущий корень репозитория
-2. `/ocb-project-init` показывает обнаруженный путь
-3. перед любой записью просит явное подтверждение
-4. только после подтверждения пишет project-specific artifacts
+2. команда показывает этот путь
+3. запрашивает явное подтверждение
+4. только после подтверждения пишет project artifacts
 
-Если путь определен неверно, нужно прервать сценарий и заново запустить OpenCode из правильного корня проекта.
+Если путь определен неверно, нужно остановиться и перезапустить OpenCode из правильного корня проекта.
 
-### Куда пишется проектная специфика
+## Что создает `/ocb-project-init`
 
-Project-specific intelligence пишется внутрь самого репозитория в:
+Внутри текущего репозитория:
 
 ```text
 .opencode/project/
@@ -164,36 +151,19 @@ Project-specific intelligence пишется внутрь самого репо�
 
 Основные артефакты:
 
-- `.opencode/project/PROJECT_PROFILE.json`
-- `.opencode/project/PROJECT_RULES.generated.md`
-- `.opencode/project/LEARNED_RULES.generated.md`
-- `.opencode/project/PLAN.md`
-- `.opencode/project/RESEARCH.md`
-- `.opencode/project/VERIFY.md`
-- `.opencode/project/patches/`
-- `.opencode/project/evolutions/`
-- `.opencode/project/loops/`
+- `PROJECT_PROFILE.json`
+- `PROJECT_RULES.generated.md`
+- `LEARNED_RULES.generated.md`
+- `PLAN.md`
+- `RESEARCH.md`
+- `VERIFY.md`
+- `patches/`
+- `evolutions/`
+- `loops/`
 
-Bootstrap также обновляет локальный `opencode.json` проекта, чтобы generated rules подключались через `instructions`.
+Локальный `opencode.json` проекта обновляется так, чтобы generated rule files подхватывались через `instructions`.
 
-При этом он **не требует** перезаписывать проектный `AGENTS.md`.
-
-## Project bootstrap workflow
-
-После установки глобального bootstrap первый правильный шаг в новом проекте такой:
-
-```text
-/ocb-project-init
-```
-
-Эта команда:
-
-- анализирует текущий репозиторий;
-- задает точечные уточняющие вопросы про языки, версии, фреймворки, CI, тесты, quality tools, debugging preferences и workflow expectations;
-- принимает свободные ответы, а не заставляет выбирать из жесткого каталога пресетов;
-- генерирует проектные OpenCode-правила только для этого репозитория.
-
-После этого рекомендуемый daily workflow такой:
+## Daily workflow
 
 ```text
 /ocb-explore
@@ -206,75 +176,23 @@ Bootstrap также обновляет локальный `opencode.json` пр�
 /ocb-loop
 ```
 
-## Этапы bootstrap
+## Проверка
 
-Скрипт проходит через следующие шаги:
-
-1. `preflight`
-2. `install dependencies`
-3. `install opencode`
-4. `deploy bundle to staging`
-5. `verify staging`
-6. `backup and promote`
-7. `print next steps`
-
-## Флаги
-
-```text
---force            Разрешает потенциально опасные шаги там, где это предусмотрено
---dry-run          Печатает действия без выполнения
---skip-deps        Не устанавливать отсутствующие системные зависимости
---skip-opencode    Не устанавливать OpenCode, если он отсутствует
---skip-backup      Заменить ~/.config/opencode без backup
---verify-only      Только проверить уже установленную конфигурацию
---target-dir PATH  Переопределить target directory
---bundle-dir PATH  Переопределить source bundle directory
---opencode-version VERSION
-                   Установить конкретную версию opencode-ai через npm
---help             Показать справку
-```
-
-## Поведение по умолчанию
-
-- Если `node`, `npm` или `npx` отсутствуют, bootstrap пытается установить их через поддерживаемый package manager.
-- Если `opencode` отсутствует, bootstrap ставит `opencode-ai@1.2.24` через `npm`.
-- Если clipboard-зависимости отсутствуют, bootstrap ставит platform-specific helper, если это поддерживается.
-- Если `~/.config/opencode` уже существует, он переносится в timestamped backup.
-
-## Проверка после установки
-
-Проверку можно запускать отдельно:
+Запуск:
 
 ```bash
 ./scripts/verify.sh
 ```
 
-Что проверяется:
+Проверяется:
 
-- наличие всех bundle-файлов из manifest
-- доступность `opencode`
-- наличие `fast`, `build`, `plan`, `deep`
-- наличие project intelligence agents и commands в bundle
-- наличие `playwright` и `context7`
-- использование `openai/gpt-5.3-codex` для `fast`
-- использование Claude Sonnet для `implementer`
-- использование Claude Opus для `final-reviewer`
-
-## Ручные шаги после bootstrap
-
-После установки сделай вручную:
-
-```bash
-opencode auth login
-opencode auth list
-opencode mcp list
-```
-
-Опциональный smoke test после логина:
-
-```bash
-opencode run --agent fast "Reply only with OK"
-```
+- наличие bundle-файлов
+- доступность OpenCode
+- обязательные агенты
+- MCP-конфигурация (`playwright`, `context7`)
+- `fast -> openai/gpt-5.3-codex`
+- `implementer -> Claude Sonnet`
+- `final-reviewer -> Claude Opus`
 
 ## Структура репозитория
 
@@ -300,58 +218,19 @@ opencode run --agent fast "Reply only with OK"
     └── verify.sh
 ```
 
-## Почему bundle, а не копирование ~/.config/opencode
-
-Потому что bundle:
-
-- проще версионировать
-- проще ревьюить
-- проще переносить на другую машину
-- проще публиковать как репозиторий или release archive
-
-## Почему не переносится auth
-
-Потому что это уже зона секретов и credentials, а не reusable developer toolkit.
-
-## Почему только Linux + macOS + WSL
-
-Потому что native Windows потребовал бы отдельного bootstrap-пути, отдельной истории с clipboard и отдельного runtime support. Поддерживаемый путь на Windows — WSL.
-
-## Почему мало MCP
-
-Потому что MCP-сервера расширяют tool-space и контекст. В этом наборе намеренно оставлены только два действительно ценных сервера:
-
-- `playwright`
-- `context7`
-
-## Встроенные operational rules
-
-Эта конфигурация предполагает:
+## Operational assumptions
 
 - один write-heavy агент на проект одновременно
-- отсутствие зависимости от `git worktree`
-- использование логов, diagnostics, тестов и browser evidence как основных источников истины при отладке
-- research и plan перед implementation на средних и больших задачах
+- нет зависимости от `git worktree`
+- логи, тесты, diagnostics и browser evidence — главные источники истины при отладке
 - глобальный слой остается универсальным, а проектная специфика генерируется отдельно для каждого репозитория
 
-## Как обновлять bundle
+## Поддержка bundle
 
-Если ты улучшаешь live-конфигурацию и хочешь выпустить новую версию:
+При обновлении bundle:
 
 1. обнови файлы в `bundle/`
 2. обнови `bundle/VERSION`
 3. запусти `./scripts/generate-checksums.sh`
-4. прогони bootstrap smoke checks
-5. обнови `CHANGELOG.md`, если изменение пользовательское
-
-## Рекомендованная модель распространения
-
-После публикации на GitHub самый чистый пользовательский сценарий будет таким:
-
-```bash
-git clone <your-repo-url> opencode-bootstrap
-cd opencode-bootstrap
-./bootstrap.sh
-```
-
-Если позже понадобится настоящий remote one-click install, лучше добавить отдельный маленький installer, который скачивает tagged release archive и запускает `bootstrap.sh` локально. Это уже вторая итерация.
+4. при необходимости прогоняй `./scripts/verify.sh --target-dir "$HOME/.config/opencode"`
+5. обнови `CHANGELOG.md`

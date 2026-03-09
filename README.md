@@ -1,35 +1,24 @@
-# OpenCode Bootstrap
+<h1 align="center">🧠 OpenCode Bootstrap</h1>
 
-Portable bootstrap kit for deploying a curated global OpenCode configuration on Linux, macOS, and WSL.
+<p align="center">Production-ready bootstrap for a stronger global OpenCode setup plus project-specific intelligence.</p>
 
-[Русская версия README](./README.ru.md)
+<p align="center">
+  <a href="./README.ru.md"><img src="https://img.shields.io/badge/README-Русский-1f6feb" alt="Russian README"></a>
+  <img src="https://img.shields.io/badge/platform-Linux%20%7C%20macOS%20%7C%20WSL-0ea5e9" alt="Platforms">
+  <img src="https://img.shields.io/badge/windows-native%20unsupported-lightgrey" alt="Windows unsupported">
+  <img src="https://img.shields.io/badge/license-MIT-green" alt="MIT License">
+  <img src="https://img.shields.io/github/actions/workflow/status/tikhomirov/opencode-bootstrap/ci.yml?branch=main&label=ci" alt="CI">
+</p>
 
-This repository now installs not only a stronger global OpenCode baseline, but also a project bootstrap workflow that can generate project-specific OpenCode intelligence from the current repository and a short interview.
+## What it gives you
 
-## What this repository does
-
-This repository installs a ready-to-use global OpenCode setup based on the workflow we designed:
-
-- repo-aware daily work with `build`
-- safe planning-first mode with `plan`
-- fast bugfix lane with `fast`
-- deep feature lane with `deep`
-- GPT-first routing for research, design, planning, verification, and review
-- Anthropic usage only where it makes sense:
-  - `implementer` for substantial code generation
-  - `final-reviewer` for expensive final review
-- minimal MCP footprint:
-  - `playwright`
-  - `context7`
-- custom global tools:
-  - `tail_log`
-  - `clipboard_image`
-
-The installer deploys a versioned bundle into `~/.config/opencode` and preserves any existing config by creating a backup.
+- stronger global OpenCode defaults for daily work, planning, verification, debugging, and review;
+- project bootstrap via `/ocb-project-init` that turns repo evidence + a short interview into project-specific rules;
+- explicit project artifacts under `.opencode/project/` instead of “magic in chat history”;
+- bounded workflow commands: explore, grounded analysis, plan, implement, verify, fix, evolve, and loop;
+- GPT-first orchestration with selective Anthropic usage for implementation-heavy and final-review tasks only.
 
 ## Supported platforms
-
-Supported:
 
 - Linux
 - macOS
@@ -39,47 +28,31 @@ Not supported:
 
 - native Windows
 
-Notes:
+Clipboard helpers:
 
-- On Linux the bootstrap installs clipboard support through `xclip` or `wl-clipboard` depending on session type.
-- On macOS the bootstrap attempts to install `pngpaste` if Homebrew is available.
-- On WSL the bootstrap is supported, but clipboard image behavior can still depend on the host setup and is considered best-effort.
+- Linux X11: `xclip`
+- Linux Wayland: `wl-clipboard`
+- macOS: `pngpaste` when Homebrew is available
 
 ## What gets installed
 
-Global OpenCode bundle:
+Global OpenCode bundle under `~/.config/opencode/`:
 
-- `~/.config/opencode/AGENTS.md`
-- `~/.config/opencode/opencode.json`
-- `~/.config/opencode/commands/*.md`
-- `~/.config/opencode/prompts/*.md`
-- `~/.config/opencode/agents/*.md`
-- `~/.config/opencode/skills/*/SKILL.md`
-- `~/.config/opencode/tools/*.ts`
+- `AGENTS.md`
+- `opencode.json`
+- `commands/*.md`
+- `prompts/*.md`
+- `agents/*.md`
+- `skills/*/SKILL.md`
+- `tools/*.ts`
 
-The installed configuration includes:
+Core agents include:
 
-- primary agents:
-  - `fast`
-  - `build`
-  - `plan`
-  - `deep`
-- subagents:
-  - `researcher`
-  - `designer`
-  - `planner`
-  - `verifier`
-  - `reviewer`
-  - `docs-research`
-  - `frontend-visual`
-  - `implementer`
-  - `final-reviewer`
-  - `project-bootstrapper`
-  - `grounded-researcher`
-  - `loop-orchestrator`
-  - `project-evolver`
+- primary: `fast`, `build`, `plan`, `deep`
+- workflow: `project-bootstrapper`, `grounded-researcher`, `loop-orchestrator`, `project-evolver`
+- support: `researcher`, `designer`, `planner`, `verifier`, `reviewer`, `docs-research`, `frontend-visual`, `implementer`, `final-reviewer`
 
-Global workflow commands:
+Global commands include:
 
 - `/ocb-project-init`
 - `/ocb-explore`
@@ -91,72 +64,86 @@ Global workflow commands:
 - `/ocb-evolve`
 - `/ocb-loop`
 
-## What the bootstrap script does not do
+## Quick start
 
-The script intentionally does **not** copy or migrate secrets.
+```bash
+git clone git@github.com:tikhomirov/opencode-bootstrap.git
+cd opencode-bootstrap
+chmod +x bootstrap.sh scripts/verify.sh scripts/generate-checksums.sh
+./bootstrap.sh
+```
 
-It does not copy:
+The bootstrap flow is:
+
+1. preflight
+2. install dependencies
+3. install OpenCode if missing
+4. deploy bundle to staging
+5. verify staging
+6. backup and promote
+
+Useful flags:
+
+```text
+--dry-run
+--verify-only
+--skip-deps
+--skip-opencode
+--skip-backup
+--target-dir PATH
+--bundle-dir PATH
+--opencode-version VERSION
+```
+
+## Secrets and auth
+
+The bootstrap does **not** copy:
 
 - `~/.local/share/opencode/auth.json`
 - provider API keys
 - MCP OAuth tokens
 - shell profile secrets
-- session history or cache data
+- session history or cache files
 
-After installation, authentication remains a manual step.
-
-## Quick start
-
-From a local clone:
+Manual post-install steps:
 
 ```bash
-cd /path/to/opencode-bootstrap
-chmod +x bootstrap.sh scripts/verify.sh
-./bootstrap.sh
+opencode auth login
+opencode auth list
+opencode mcp list
 ```
 
-Typical future GitHub usage:
+## How project rules are applied
 
-```bash
-git clone <your-repo-url> opencode-bootstrap
-cd opencode-bootstrap
-./bootstrap.sh
-```
+Project-specific rules are never applied globally and never written to an arbitrary repository silently.
 
-## How the target project is chosen
+The target project is the current OpenCode session root.
 
-Project-specific rules are **not** applied globally and are **never** written silently into an arbitrary repository.
-
-The target project is chosen by the current OpenCode session root:
-
-- if you start OpenCode inside a repository, that repository becomes the candidate target;
-- if you run `opencode /path/to/project`, that directory becomes the candidate target.
-
-Recommended flow:
+Recommended usage:
 
 ```bash
 cd /path/to/project
 opencode
 ```
 
-Then inside OpenCode run:
+Then inside OpenCode:
 
 ```text
 /ocb-project-init
 ```
 
-What happens next:
+Flow:
 
 1. OpenCode detects the current repository root
-2. `/ocb-project-init` shows the detected path
-3. it asks for explicit confirmation before writing anything
-4. only after confirmation does it create project-specific files
+2. the command shows that path
+3. it asks for explicit confirmation
+4. only then does it write project-specific artifacts
 
-If the detected path is wrong, abort and restart OpenCode from the correct project root.
+If the detected path is wrong, stop and restart OpenCode from the correct repository root.
 
-### Where project-specific rules are written
+## What `/ocb-project-init` creates
 
-Project-specific intelligence is written inside the repository under:
+Inside the current repository:
 
 ```text
 .opencode/project/
@@ -164,36 +151,19 @@ Project-specific intelligence is written inside the repository under:
 
 Main artifacts:
 
-- `.opencode/project/PROJECT_PROFILE.json`
-- `.opencode/project/PROJECT_RULES.generated.md`
-- `.opencode/project/LEARNED_RULES.generated.md`
-- `.opencode/project/PLAN.md`
-- `.opencode/project/RESEARCH.md`
-- `.opencode/project/VERIFY.md`
-- `.opencode/project/patches/`
-- `.opencode/project/evolutions/`
-- `.opencode/project/loops/`
+- `PROJECT_PROFILE.json`
+- `PROJECT_RULES.generated.md`
+- `LEARNED_RULES.generated.md`
+- `PLAN.md`
+- `RESEARCH.md`
+- `VERIFY.md`
+- `patches/`
+- `evolutions/`
+- `loops/`
 
-The bootstrap also updates the local project `opencode.json` so these generated rule files are loaded through `instructions`.
+The local project `opencode.json` is updated so generated rule files are loaded through `instructions`.
 
-It does **not** require overwriting the project's own `AGENTS.md`.
-
-## Project bootstrap workflow
-
-Once the global bootstrap is installed, the normal first step inside a new project is:
-
-```text
-/ocb-project-init
-```
-
-This command:
-
-- inspects the current repository;
-- asks targeted follow-up questions about languages, versions, frameworks, CI, testing, quality tools, debugging preferences, and workflow expectations;
-- accepts free-form answers instead of forcing a fixed preset catalog;
-- generates project-specific OpenCode rules for that repository only.
-
-After that, the recommended daily workflow is:
+## Daily workflow
 
 ```text
 /ocb-explore
@@ -206,89 +176,23 @@ After that, the recommended daily workflow is:
 /ocb-loop
 ```
 
-## Bootstrap flow
-
-The installer follows this sequence:
-
-1. `preflight`
-2. `install dependencies`
-3. `install opencode`
-4. `deploy bundle to staging`
-5. `verify staging`
-6. `backup and promote`
-7. `print next steps`
-
-## Flags
-
-```text
---force            Continue even in destructive situations where allowed
---dry-run          Print actions without executing them
---skip-deps        Do not install missing system dependencies
---skip-opencode    Do not install OpenCode if missing
---skip-backup      Replace existing ~/.config/opencode without backup
---verify-only      Only run verification against the target directory
---target-dir PATH  Override install target directory
---bundle-dir PATH  Override bundle source directory
---opencode-version VERSION
-                   Install a specific opencode-ai version via npm
---help             Show usage
-```
-
-## Default installation behavior
-
-The bootstrap script tries to be practical and reproducible.
-
-- If `node`, `npm`, or `npx` are missing, it installs them using the detected package manager when supported.
-- If `opencode` is missing, it installs `opencode-ai@1.2.24` via `npm`.
-- If clipboard dependencies are missing, it installs platform-specific helpers when supported.
-- If `~/.config/opencode` already exists, it moves it to a timestamped backup.
-
-## Package manager behavior
-
-Detected package managers:
-
-- `brew`
-- `apt-get`
-- `dnf`
-- `pacman`
-- `zypper`
-
-If none of these are available and required dependencies are missing, the script exits with a clear message.
-
 ## Verification
 
-You can run verification separately at any time:
+Run at any time:
 
 ```bash
 ./scripts/verify.sh
 ```
 
-Verification checks:
+It checks:
 
-- bundle files exist in target directory
-- `opencode` is installed and callable
-- `fast`, `build`, `plan`, and `deep` are present
-- project intelligence agents and commands are installed in the bundle
-- `playwright` and `context7` are configured
-- `fast` uses `openai/gpt-5.3-codex`
-- `implementer` uses Claude Sonnet
-- `final-reviewer` uses Claude Opus
-
-## Manual post-install steps
-
-After bootstrap, do this manually:
-
-```bash
-opencode auth login
-opencode auth list
-opencode mcp list
-```
-
-Optional smoke test after authentication:
-
-```bash
-opencode run --agent fast "Reply only with OK"
-```
+- bundle file presence
+- OpenCode availability
+- required agents
+- MCP configuration (`playwright`, `context7`)
+- `fast -> openai/gpt-5.3-codex`
+- `implementer -> Claude Sonnet`
+- `final-reviewer -> Claude Opus`
 
 ## Repository layout
 
@@ -314,69 +218,19 @@ opencode run --agent fast "Reply only with OK"
     └── verify.sh
 ```
 
-## Design choices
-
-### Why a bundle
-
-We intentionally ship a versioned bundle instead of telling people to copy `~/.config/opencode` manually.
-
-Benefits:
-
-- easier to version and share
-- easier to review changes
-- easier to reproduce on another machine
-- easier to publish as a GitHub repository or release archive
-
-### Why not copy auth data
-
-Because credentials should not be baked into a shareable developer toolkit.
-
-### Why Linux + macOS + WSL only
-
-Because native Windows support would require a separate bootstrap path and a different clipboard/runtime story. The supported path on Windows is WSL.
-
-### Why not use many MCP servers
-
-Because MCP tools add context and tool selection overhead. This setup deliberately keeps only the two high-value servers:
-
-- `playwright`
-- `context7`
-
-## Operational rules embedded in the bundle
-
-The installed configuration assumes:
+## Operational assumptions
 
 - one write-heavy agent per project at a time
 - no `git worktree` dependency
-- logs, diagnostics, tests, and browser evidence are primary debugging inputs
-- research and planning come before implementation on medium and large tasks
-- global config remains generic; project-specific rules are generated per repository
+- logs, tests, diagnostics, and browser evidence are primary debugging inputs
+- global config stays generic; project specifics are generated per repository
 
-## Security model
+## Maintenance
 
-- this repository does not ship secrets or auth state
-- `bundle/opencode.json` intentionally allows broad `bash` usage because OpenCode is meant to act as a coding agent
-- review `bundle/opencode.json` before using this setup in sensitive or locked-down environments
-- bundle integrity is tracked with `bundle/checksums.txt`
+When updating the bundle:
 
-## Updating the bundle
-
-When you improve the live configuration and want to publish a new version of this kit:
-
-1. update the files under `bundle/`
+1. update files under `bundle/`
 2. update `bundle/VERSION`
 3. run `./scripts/generate-checksums.sh`
 4. run `./scripts/verify.sh --target-dir "$HOME/.config/opencode"` if needed
-5. commit and tag a new release
-
-## Recommended sharing model
-
-Once you create a GitHub repository, the cleanest user flow will be:
-
-```bash
-git clone <your-repo-url> opencode-bootstrap
-cd opencode-bootstrap
-./bootstrap.sh
-```
-
-If you later want true remote one-click install, add a small remote installer that downloads a tagged release archive and runs `bootstrap.sh` locally. That should be a second stage, not the first version.
+5. update `CHANGELOG.md`
