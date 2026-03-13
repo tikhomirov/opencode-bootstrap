@@ -4,3 +4,5 @@
 tmp/
 dist/
 node_modules/
+.opencode/
+opencode.json
