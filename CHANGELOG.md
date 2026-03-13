@@ -4,6 +4,16 @@ All notable changes to this project will be documented in this file.
 
 The format is inspired by Keep a Changelog.
 
+## [0.3.0] - 2026-03-14
+
+### Changed
+- Standardized orchestration around a GPT-led workflow with explicit research, design, planning, verification, and review handoffs.
+- Strengthened shipped agent, prompt, and rule guidance for repo-aware evidence gathering, scoped implementation, and evidence-backed validation.
+
+### Added
+- Project intelligence workflow with persisted overlays, loop state management, and reusable project evolution commands.
+- Custom tools and shipped skills for project overlay generation, grounded analysis, bounded loops, patch capture, and evolution from fixes.
+
 ## [0.2.2] - 2026-03-13
 
 ### Changed
