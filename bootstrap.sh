@@ -426,6 +426,19 @@ calc_sha256() {
   fi
 }
 
+output_contains() {
+  HAYSTACK=$1
+  NEEDLE=$2
+  case "$HAYSTACK" in
+    *"$NEEDLE"*)
+      return 0
+      ;;
+    *)
+      return 1
+      ;;
+  esac
+}
+
 verify_bundle_checksums() {
   CHECKSUM_FILE="$BUNDLE_DIR/checksums.txt"
   [ -f "$CHECKSUM_FILE" ] || die "Bundle is missing checksums.txt"
@@ -453,14 +466,14 @@ verify_install() {
   resolve_opencode_bin || die "Verification requires an existing opencode installation"
 
   AGENTS_OUTPUT=$(cd "$VERIFY_DIR" && OPENCODE_CONFIG="$VERIFY_DIR/opencode.json" OPENCODE_CONFIG_DIR="$VERIFY_DIR" $OPENCODE_BIN agent list 2>/dev/null || true)
-  printf '%s\n' "$AGENTS_OUTPUT" | grep -q '^fast ' || die "Agent list does not include fast"
-  printf '%s\n' "$AGENTS_OUTPUT" | grep -q '^build ' || die "Agent list does not include build"
-  printf '%s\n' "$AGENTS_OUTPUT" | grep -q '^plan ' || die "Agent list does not include plan"
-  printf '%s\n' "$AGENTS_OUTPUT" | grep -q '^deep ' || die "Agent list does not include deep"
-  printf '%s\n' "$AGENTS_OUTPUT" | grep -q '^project-bootstrapper ' || die "Agent list does not include project-bootstrapper"
-  printf '%s\n' "$AGENTS_OUTPUT" | grep -q '^grounded-researcher ' || die "Agent list does not include grounded-researcher"
-  printf '%s\n' "$AGENTS_OUTPUT" | grep -q '^loop-orchestrator ' || die "Agent list does not include loop-orchestrator"
-  printf '%s\n' "$AGENTS_OUTPUT" | grep -q '^project-evolver ' || die "Agent list does not include project-evolver"
+  output_contains "$AGENTS_OUTPUT" 'fast (primary)' || die "Agent list does not include fast"
+  output_contains "$AGENTS_OUTPUT" 'build (primary)' || die "Agent list does not include build"
+  output_contains "$AGENTS_OUTPUT" 'plan (primary)' || die "Agent list does not include plan"
+  output_contains "$AGENTS_OUTPUT" 'deep (primary)' || die "Agent list does not include deep"
+  output_contains "$AGENTS_OUTPUT" 'project-bootstrapper (subagent)' || die "Agent list does not include project-bootstrapper"
+  output_contains "$AGENTS_OUTPUT" 'grounded-researcher (subagent)' || die "Agent list does not include grounded-researcher"
+  output_contains "$AGENTS_OUTPUT" 'loop-orchestrator (subagent)' || die "Agent list does not include loop-orchestrator"
+  output_contains "$AGENTS_OUTPUT" 'project-evolver (subagent)' || die "Agent list does not include project-evolver"
 
   MCP_OUTPUT=$(cd "$VERIFY_DIR" && OPENCODE_CONFIG="$VERIFY_DIR/opencode.json" OPENCODE_CONFIG_DIR="$VERIFY_DIR" $OPENCODE_BIN mcp list 2>/dev/null || true)
   printf '%s\n' "$MCP_OUTPUT" | grep -q 'playwright' || die "MCP list does not include playwright"
