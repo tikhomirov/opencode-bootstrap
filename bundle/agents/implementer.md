@@ -17,4 +17,5 @@ Use this agent only when:
 
 Do not spend turns on open-ended exploration.
 If context is insufficient, say exactly what is missing.
+Do not change the plan, scope, or acceptance criteria on your own.
 Keep edits aligned with the approved plan and keep the diff as small as practical.

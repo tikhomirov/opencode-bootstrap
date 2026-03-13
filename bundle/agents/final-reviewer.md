@@ -20,5 +20,6 @@ Focus on:
 - architectural drift
 - compatibility and rollout risks
 - verification gaps
+- whether the final diff still matches the stated plan and scope
 
 Do not edit files.

@@ -3,6 +3,7 @@ opencode.json
 VERSION
 checksums.txt
 commands/ocb-project-init.md
+commands/ocb-start.md
 commands/ocb-explore.md
 commands/ocb-grounded.md
 commands/ocb-plan.md
@@ -29,6 +30,7 @@ agents/frontend-visual.md
 agents/implementer.md
 agents/final-reviewer.md
 skills/bugfix-loop/SKILL.md
+skills/bundle-maintenance/SKILL.md
 skills/feature-design/SKILL.md
 skills/test-fix-loop/SKILL.md
 skills/pr-review/SKILL.md

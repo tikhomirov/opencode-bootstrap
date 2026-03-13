@@ -15,5 +15,6 @@ Your job is to turn a design into an executable plan with:
 - acceptance criteria
 - verification steps
 - rollback or risk notes when relevant
+- explicit assumptions or unresolved questions when the evidence is incomplete
 
 Do not edit files.

@@ -4,6 +4,19 @@ All notable changes to this project will be documented in this file.
 
 The format is inspired by Keep a Changelog.
 
+## [0.2.2] - 2026-03-13
+
+### Changed
+- Normalized `fast` and `build` routing around GPT orchestration with Anthropic code generation via `implementer`.
+- Added explicit `anthropic` provider configuration and provider allowlisting in the shipped OpenCode config.
+- Hardened global prompts and agent rules around evidence gathering, explicit handoffs, and non-speculative planning.
+
+### Added
+- `EVALUATION.md` with a golden-task checklist, scoring rubric, and dashboard ideas for comparing baseline vs bundled OpenCode behavior.
+- Global `bundle-maintenance` skill for repositories that ship installable bundles or generated artifacts and need manifest/checksum/smoke-test discipline.
+- Beginner onboarding command `/ocb-start` plus more action-oriented command and README guidance.
+- Aligned all `/ocb-*` command docs with beginner UX: plain-language descriptions, artifact callouts, and next-step guidance on every command.
+
 ## [0.2.0] - 2026-03-10
 
 ### Added

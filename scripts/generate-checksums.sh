@@ -35,11 +35,16 @@ trap 'rm -f "$TMP_FILE"' EXIT INT TERM
 
 cd "$BUNDLE_DIR"
 
-find . -type f ! -name checksums.txt | LC_ALL=C sort | while IFS= read -r ENTRY; do
-  RELATIVE=${ENTRY#./}
+MANIFEST_FILE="$BUNDLE_DIR/MANIFEST.txt"
+[ -f "$MANIFEST_FILE" ] || { printf 'Bundle is missing MANIFEST.txt\n' >&2; exit 1; }
+
+while IFS= read -r RELATIVE || [ -n "$RELATIVE" ]; do
+  [ -n "$RELATIVE" ] || continue
+  case "$RELATIVE" in checksums.txt) continue ;; esac
+  [ -f "$RELATIVE" ] || { printf 'Missing file listed in MANIFEST.txt: %s\n' "$RELATIVE" >&2; exit 1; }
   HASH=$(calc_sha256 "$RELATIVE")
   printf '%s  %s\n' "$HASH" "$RELATIVE"
-done > "$TMP_FILE"
+done < "$MANIFEST_FILE" > "$TMP_FILE"
 
 if [ "$CHECK_ONLY" -eq 1 ]; then
   if cmp -s "$TMP_FILE" "$OUTPUT_FILE"; then

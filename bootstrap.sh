@@ -467,9 +467,10 @@ verify_install() {
   printf '%s\n' "$MCP_OUTPUT" | grep -q 'context7' || die "MCP list does not include context7"
 
   CONFIG_OUTPUT=$(cd "$VERIFY_DIR" && OPENCODE_CONFIG="$VERIFY_DIR/opencode.json" OPENCODE_CONFIG_DIR="$VERIFY_DIR" $OPENCODE_BIN debug config 2>/dev/null || true)
-  printf '%s\n' "$CONFIG_OUTPUT" | grep -q 'openai/gpt-5.3-codex' || die "Resolved config does not contain gpt-5.3-codex"
+  printf '%s\n' "$CONFIG_OUTPUT" | grep -q 'openai/gpt-5.4' || die "Resolved config does not contain gpt-5.4"
+  printf '%s\n' "$CONFIG_OUTPUT" | grep -q 'anthropic' || die "Resolved config does not contain anthropic provider configuration"
 
-  grep -q 'model: openai/gpt-5.3-codex' "$VERIFY_DIR/agents/fast.md" || die "fast agent model is incorrect"
+  grep -q 'model: openai/gpt-5.4' "$VERIFY_DIR/agents/fast.md" || die "fast agent model is incorrect"
   grep -q 'model: anthropic/claude-sonnet' "$VERIFY_DIR/agents/implementer.md" || die "implementer agent model is incorrect"
   grep -q 'model: anthropic/claude-opus' "$VERIFY_DIR/agents/final-reviewer.md" || die "final-reviewer agent model is incorrect"
 }
